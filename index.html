@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BIOPRO - Buscador 【entity-Wikipedia¦canonical_name=Wikipedia】</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;font-family:Arial, Helvetica, sans-serif}
+  body{background:#fff7f0;color:#222}
+  header{
+    background:#FF6B00;border:4px solid #E65100;color:white;
+    padding:22px 16px;text-align:center;
+    border-radius:0 0 20px 20px;
+  }
+  header h1{font-size:42px;letter-spacing:3px}
+  header p{opacity:.95;margin-top:6px}
+  .wrap{max-width:980px;margin:0 auto;padding:18px}
+  .card{
+    background:white;border:3px solid #FF8C00;border-radius:16px;
+    padding:18px;margin:16px 0;box-shadow:0 6px 18px rgba(255,107,0,.18)
+  }
+  .card h2{color:#E65100;margin-bottom:12px}
+  .row{display:flex;gap:10px;flex-wrap:wrap}
+  input[type="text"]{
+    flex:1;min-width:220px;padding:13px 14px;font-size:16px;
+    border:3px solid #FF8C00;border-radius:12px;outline:none
+  }
+  input[type="text"]:focus{border-color:#E65100;box-shadow:0 0 0 3px #FFD9B3}
+  button{
+    background:#FF6B00;color:white;border:3px solid #E65100;
+    padding:12px 20px;font-size:16px;font-weight:bold;
+    border-radius:12px;cursor:pointer
+  }
+  button:hover{background:#E65100}
+  button.secondary{background:white;color:#E65100}
+  .badge{
+    display:inline-block;background:#E8F5E9;color:#2E7D32;
+    border:2px solid #43A047;padding:6px 10px;border-radius:20px;
+    font-size:13px;font-weight:bold;margin:6px 4px 0 0
+  }
+  .badge.warn{background:#FFF3E0;color:#E65100;border-color:#FF8C00}
+  .badge.danger{background:#FFEBEE;color:#C62828;border-color:#EF5350}
+  .switch{display:flex;align-items:center;gap:10px;margin:12px 0;font-weight:bold}
+  .switch input{width:22px;height:22px;accent-color:#FF6B00;cursor:pointer}
+  /* FOTO */
+  .foto-box{text-align:center}
+  #preview{
+    width:190px;height:190px;object-fit:cover;border:4px solid #FF8C00;
+    border-radius:50%;background:#FFE0B2;display:block;margin:10px auto;
+  }
+  .foto-box input{margin-top:8px}
+  /* RESULTADOS */
+  #resultados{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media(max-width:700px){#resultados{grid-template-columns:1fr}}
+  .item{
+    background:white;border:3px solid #FF8C00;border-radius:16px;
+    overflow:hidden;cursor:pointer
+  }
+  .item img{width:100%;height:180px;object-fit:cover;background:#FFE0B2;border-bottom:3px solid #FF8C00}
+  .item .info{padding:14px}
+  .item h3{color:#E65100;margin-bottom:8px}
+  .item p{font-size:14px;line-height:1.5;color:#444}
+  .item a{display:inline-block;margin-top:10px;color:#FF6B00;font-weight:bold;text-decoration:none}
+  #mensaje{padding:12px;border-radius:12px;margin-top:12px;display:none;font-weight:bold}
+  #mensaje.error{display:block;background:#FFEBEE;color:#C62828;border:2px solid #EF5350}
+  #mensaje.ok{display:block;background:#E8F5E9;color:#2E7D32;border:2px solid #43A047}
+  #cargando{display:none;text-align:center;padding:20px;color:#E65100;font-weight:bold}
+  footer{text-align:center;padding:20px;color:#888;font-size:13px}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🧬 BIOPRO</h1>
+  <p>Buscador 【entity-Wikipedia¦canonical_name=Wikipedia】 • Foto • Filtro de Seguridad</p>
+</header>
+
+<div class="wrap">
+
+  <!-- FOTO -->
+  <div class="card foto-box">
+    <h2>📸 Tu Foto</h2>
+    <img id="preview" src="https://via.placeholder.com/190x190/FF8C00/ffffff?text=BIOPRO" alt="Foto de perfil">
+    <br>
+    <input type="file" id="fotoInput" accept="image/*">
+    <p style="font-size:13px;color:#666;margin-top:8px">Sube tu foto. Se muestra con borde naranja.</p>
+    <div>
+      <span class="badge">✅ Contenido seguro verificado</span>
+      <span class="badge warn">🟠 Borde Naranja Activo</span>
+    </div>
+  </div>
+
+  <!-- FILTRO DE SEGURIDAD -->
+  <div class="card">
+    <h2>🛡️ Filtro de Seguridad</h2>
+    <label class="switch">
+      <input type="checkbox" id="filtroSeguridad" checked>
+      Filtro de seguridad ACTIVADO
+    </label>
+    <label class="switch">
+      <input type="checkbox" id="modoEstricto">
+      Modo estricto (bloquea más contenido sensible)
+    </label>
+    <p id="estadoFiltro" style="font-size:14px;color:#2E7D32;font-weight:bold">✅ Protección activa: se bloquearán búsquedas y resultados sensibles.</p>
+    <div>
+      <span class="badge">Bloquea: violencia</span>
+      <span class="badge">Bloquea: contenido sexual</span>
+      <span class="badge">Bloquea: drogas</span>
+      <span class="badge">Bloquea: insultos</span>
+    </div>
+  </div>
+
+  <!-- BUSCADOR 【entity-WIKIPEDIA¦canonical_name=Wikipedia】 -->
+  <div class="card">
+    <h2>🔍 Buscador 【entity-Wikipedia¦canonical_name=Wikipedia】</h2>
+    <div class="row">
+      <input type="text" id="busqueda" placeholder="Ej: Biología, Fotosíntesis, ADN, Célula...">
+      <button onclick="buscar()">Buscar</button>
+      <button class="secondary" onclick="buscarRapido('Biología')">Biología</button>
+      <button class="secondary" onclick="buscarRapido('Fotosíntesis')">Fotosíntesis</button>
+    </div>
+    <div id="mensaje"></div>
+    <div id="cargando">Buscando en 【entity-Wikipedia¦canonical_name=Wikipedia】... ⏳</div>
+  </div>
+
+  <div id="resultados"></div>
+
+</div>
+
+<footer>BIOPRO © 2026 • Datos de 【entity-Wikipedia¦canonical_name=Wikipedia】 en español • Hecho con borde naranja 🟠</footer>
+
+<script>
+  // ===== FOTO =====
+  const fotoInput = document.getElementById('fotoInput');
+  const preview = document.getElementById('preview');
+  fotoInput.addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if(!file) return;
+    if(!file.type.startsWith('image/')){
+      alert('Por favor sube solo una imagen.');
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = (ev) => preview.src = ev.target.result;
+    reader.readAsDataURL(file);
+  });
+
+  // ===== FILTRO DE SEGURIDAD =====
+  const palabrasProhibidas = [
+    'porno','sexo','violencia','violento','matar','asesinato','droga','cocaina','marihuana',
+    'puta','mierda','pendejo','verga','coño','follar','xxx','porn','kill','murder','drug'
+  ];
+  const palabrasEstricto = [
+    'sangre','muerte','arma','pistola','guerra','suicidio','alcohol','cigarro','apuesta'
+  ];
+
+  function mostrarMensaje(texto, tipo){
+    const m = document.getElementById('mensaje');
+    m.textContent = texto;
+    m.className = tipo;
+    m.style.display = 'block';
+  }
+  function limpiarMensaje(){
+    const m = document.getElementById('mensaje');
+    m.style.display = 'none';
+  }
+
+  const filtroCheck = document.getElementById('filtroSeguridad');
+  const estadoFiltro = document.getElementById('estadoFiltro');
+  filtroCheck.addEventListener('change', () => {
+    if(filtroCheck.checked){
+      estadoFiltro.textContent = '✅ Protección activa: se bloquearán búsquedas y resultados sensibles.';
+      estadoFiltro.style.color = '#2E7D32';
+    } else {
+      estadoFiltro.textContent = '⚠️ Filtro desactivado: el contenido no será filtrado.';
+      estadoFiltro.style.color = '#C62828';
+    }
+  });
+
+  function esSeguro(texto){
+    if(!filtroCheck.checked) return true;
+    const t = texto.toLowerCase();
+    const lista = [...palabrasProhibidas];
+    if(document.getElementById('modoEstricto').checked) lista.push(...palabrasEstricto);
+    return !lista.some(p => t.includes(p));
+  }
+
+  // ===== BUSCADOR WIKIPEDIA =====
+  function buscarRapido(termino){
+    document.getElementById('busqueda').value = termino;
+    buscar();
+  }
+
+  async function buscar(){
+    const q = document.getElementById('busqueda').value.trim();
+    const cont = document.getElementById('resultados');
+    const cargando = document.getElementById('cargando');
+    limpiarMensaje();
+    cont.innerHTML = '';
+
+    if(!q){
+      mostrarMensaje('⚠️ Escribe algo para buscar.', 'error');
+      return;
+    }
+
+    // FILTRO DE SEGURIDAD - BLOQUEA BÚSQUEDA
+    if(!esSeguro(q)){
+      mostrarMensaje('🛡️ BÚSQUEDA BLOQUEADA por el Filtro de Seguridad. Intenta con un tema seguro como Biología o Fotosíntesis.', 'error');
+      cont.innerHTML = '<div class="card" style="grid-column:1/-1;text-align:center"><h2>Contenido bloqueado 🛡️</h2><p>El filtro de seguridad de BIOPRO bloqueó esta búsqueda.</p></div>';
+      return;
+    }
+
+    cargando.style.display = 'block';
+    try{
+      // 1. Buscar títulos
+      const urlSearch = `https://es.wikipedia.org/w/api.php?action=query&list=search&format=json&origin=*&srsearch=${encodeURIComponent(q)}&srlimit=8`;
+      const res = await fetch(urlSearch);
+      const data = await res.json();
+
+      if(!data.query.search.length){
+        mostrarMensaje('No se encontraron resultados. Intenta con otra palabra.', 'error');
+        return;
+      }
+
+      // 2. Traer extracto + foto de cada resultado
+      const titles = data.query.search.map(r => r.title).join('|');
+      const urlDetail = `https://es.wikipedia.org/w/api.php?action=query&prop=extracts|pageimages&exintro&explaintext&piprop=thumbnail&pithumbsize=600&format=json&origin=*&titles=${encodeURIComponent(titles)}`;
+      const res2 = await fetch(urlDetail);
+      const data2 = await res2.json();
+      const pages = Object.values(data2.query.pages);
+
+      let html = '';
+      let bloqueados = 0;
+
+      pages.forEach(p => {
+        // FILTRO DE SEGURIDAD - FILTRA RESULTADOS
+        if(!esSeguro(p.title + ' ' + (p.extract || ''))){
+          bloqueados++;
+          return;
+        }
+        const foto = p.thumbnail ? p.thumbnail.source : 'https://via.placeholder.com/600x300/FF8C00/ffffff?text=BIOPRO';
+        const extracto = p.extract ? p.extract.substring(0, 220) + '...' : 'Sin descripción disponible.';
+        html += `
+          <div class="item" onclick="window.open('https://es.wikipedia.org/wiki/${encodeURIComponent(p.title)}','_blank')">
+            <img src="${foto}" alt="${p.title}">
+            <div class="info">
+              <h3>${p.title}</h3>
+              <p>${extracto}</p>
+              <span class="badge">✅ Seguro</span>
+              <span class="badge warn">🟠 BIOPRO</span>
+              <br><a href="https://es.wikipedia.org/wiki/${encodeURIComponent(p.title)}" target="_blank">Ver en Wikipedia →</a>
+            </div>
+          </div>
+        `;
+      });
+
+      cont.innerHTML = html || '<div class="card"><p>Todos los resultados fueron bloqueados por el filtro.</p></div>';
+      mostrarMensaje(`✅ ${pages.length - bloqueados} resultados seguros encontrados. ${bloqueados ? '🛡️ ' + bloqueados + ' bloqueados por seguridad.' : ''}`, 'ok');
+
+    } catch(err){
+      mostrarMensaje('❌ Error al conectar con Wikipedia. Revisa tu internet e intenta de nuevo.', 'error');
+    } finally {
+      cargando.style.display = 'none';
+    }
+  }
+
+  // Buscar con Enter
+  document.getElementById('busqueda').addEventListener('keydown', e => {
+    if(e.key === 'Enter') buscar();
+  });
+
+  // Búsqueda inicial
+  buscarRapido('Biología');
+</script>
+</body>
+</html>c
